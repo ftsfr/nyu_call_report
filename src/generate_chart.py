@@ -41,7 +41,7 @@ def generate_ew_quartile_chart():
         x="ds",
         y="y",
         color="Quartile",
-        title="Bank Leverage by Size Quartile (Equal-Weight)",
+        title="U.S. Commercial Bank Leverage by Size Quartile (Equal-Weight)",
         labels={
             "ds": "Date",
             "y": "Leverage Ratio (Assets/Equity)",
@@ -79,7 +79,7 @@ def generate_vw_quartile_chart():
         x="ds",
         y="y",
         color="Quartile",
-        title="Bank Leverage by Size Quartile (Value-Weight)",
+        title="U.S. Commercial Bank Leverage by Size Quartile (Value-Weight)",
         labels={
             "ds": "Date",
             "y": "Leverage Ratio (Assets/Equity)",

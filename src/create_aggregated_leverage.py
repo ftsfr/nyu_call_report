@@ -1,11 +1,13 @@
 """
-Create aggregated leverage datasets by size quartiles.
+Create aggregated leverage datasets by size quartiles, for U.S. commercial banks.
 
 Two aggregation methods:
-1. Equal-weight quartiles (by bank count): Each quartile contains ~25% of banks
-2. Value-weight quartiles (by total assets): Each quartile contains ~25% of total banking assets
+1. Equal-weight quartiles (by bank count): Each quartile contains 25% of the quarter's banks
+2. Value-weight quartiles (by total assets): Each quartile contains about 25% of the quarter's
+   total assets
 
-Banks are sorted by their initial total assets (first observation) and tracked over time.
+Banks are ranked again each quarter on that quarter's total assets, so membership changes
+over time. The quartiles are this repo's own construction and come from no paper.
 """
 
 import sys
@@ -14,56 +16,36 @@ sys.path.insert(1, "./src/")
 import pandas as pd
 import numpy as np
 import chartbook
-import pull_nyu_call_report
+import call_report_sample
 
 BASE_DIR = chartbook.env.get_project_root()
 DATA_DIR = BASE_DIR / "_data"
 
+EW_LABELS = ["Q1_small_ew", "Q2_ew", "Q3_ew", "Q4_large_ew"]
+VW_LABELS = ["Q1_small_vw", "Q2_vw", "Q3_vw", "Q4_large_vw"]
 
-def assign_ew_quartiles(df_initial: pd.DataFrame) -> pd.DataFrame:
+
+def assign_quartiles(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Assign banks to equal-weight quartiles based on initial assets.
-    Each quartile contains ~25% of banks by count.
+    Add the columns ew_quartile and vw_quartile, from the ranks of banks by total assets
+    within each date. Ties are broken by rssdid.
+
+    A bank whose assets straddle a value-weight boundary goes to the higher quartile, so
+    the shares are not exactly 25%. Q4 always holds at least 25%.
     """
-    df_sorted = df_initial.sort_values("initial_assets").reset_index(drop=True)
-    n_banks = len(df_sorted)
+    df = df.sort_values(["date", "assets", "rssdid"]).reset_index(drop=True)
+    by_date = df.groupby("date")["assets"]
 
-    # Assign quartile based on rank
-    df_sorted["quartile"] = pd.qcut(
-        df_sorted["initial_assets"].rank(method="first"),
-        q=4,
-        labels=["Q1_small_ew", "Q2_ew", "Q3_ew", "Q4_large_ew"]
-    )
+    # Equal-weight: position in the ranking, from 0 to n - 1
+    ew = 4 * by_date.cumcount() // by_date.transform("size")
+    df["ew_quartile"] = pd.Categorical.from_codes(ew, EW_LABELS, ordered=True)
 
-    return df_sorted[["rssdid", "quartile"]]
+    # Value-weight: assets of the bank and all smaller ones, in quarters of the total
+    cum_quarters = 4 * by_date.cumsum() / by_date.transform("sum")
+    vw = np.ceil(cum_quarters).clip(1, 4).astype(int) - 1
+    df["vw_quartile"] = np.array(VW_LABELS)[vw]
 
-
-def assign_vw_quartiles(df_initial: pd.DataFrame) -> pd.DataFrame:
-    """
-    Assign banks to value-weight quartiles based on initial assets.
-    Each quartile contains ~25% of total banking assets.
-    """
-    df_sorted = df_initial.sort_values("initial_assets").reset_index(drop=True)
-
-    # Calculate cumulative share of total assets
-    total_assets = df_sorted["initial_assets"].sum()
-    df_sorted["cum_assets"] = df_sorted["initial_assets"].cumsum()
-    df_sorted["cum_share"] = df_sorted["cum_assets"] / total_assets
-
-    # Assign quartiles based on cumulative asset share
-    def get_vw_quartile(cum_share):
-        if cum_share <= 0.25:
-            return "Q1_small_vw"
-        elif cum_share <= 0.50:
-            return "Q2_vw"
-        elif cum_share <= 0.75:
-            return "Q3_vw"
-        else:
-            return "Q4_large_vw"
-
-    df_sorted["quartile"] = df_sorted["cum_share"].apply(get_vw_quartile)
-
-    return df_sorted[["rssdid", "quartile"]]
+    return df
 
 
 def create_aggregated_leverage():
@@ -71,7 +53,7 @@ def create_aggregated_leverage():
 
     # Load raw data
     print("Loading NYU Call Report data...")
-    df_all = pull_nyu_call_report.load_nyu_call_report(data_dir=DATA_DIR)
+    df_all = call_report_sample.load_commercial_banks(data_dir=DATA_DIR)
 
     # Filter out invalid equity values
     df_clean = df_all[(df_all["equity"] > 1e-10) & (df_all["assets"] > 0)].copy()
@@ -84,45 +66,27 @@ def create_aggregated_leverage():
     print(f"Total observations: {len(df_clean)}")
     print(f"Unique banks: {df_clean['rssdid'].nunique()}")
 
-    # Get initial assets for each bank (first observation)
-    df_initial = (
-        df_clean.sort_values("date")
-        .groupby("rssdid")
-        .first()
-        .reset_index()[["rssdid", "assets"]]
-        .rename(columns={"assets": "initial_assets"})
-    )
+    df_leverage = assign_quartiles(df_clean[["rssdid", "date", "leverage", "assets"]])
 
-    print(f"Banks with initial assets: {len(df_initial)}")
+    # Print the mean share of each quartile in the quarter's banks and assets
+    print("\nEqual-weight quartiles, mean share of banks:")
+    counts = df_leverage.groupby(["date", "ew_quartile"], observed=True).size().unstack()
+    print(counts.div(counts.sum(axis=1), axis=0).mean())
 
-    # Create EW quartile assignments
-    ew_quartiles = assign_ew_quartiles(df_initial)
-
-    # Create VW quartile assignments
-    vw_quartiles = assign_vw_quartiles(df_initial)
-
-    # Print quartile distribution
-    print("\nEqual-weight quartile distribution (by bank count):")
-    print(ew_quartiles["quartile"].value_counts().sort_index())
-
-    print("\nValue-weight quartile distribution (by bank count):")
-    print(vw_quartiles["quartile"].value_counts().sort_index())
-
-    # Merge quartile assignments with leverage data
-    df_leverage = df_clean[["rssdid", "date", "leverage", "assets"]].copy()
+    print("\nValue-weight quartiles, mean share of assets:")
+    assets = df_leverage.groupby(["date", "vw_quartile"])["assets"].sum().unstack()
+    print(assets.div(assets.sum(axis=1), axis=0).mean())
 
     # --- Equal-weight aggregation ---
-    df_ew = df_leverage.merge(ew_quartiles, on="rssdid")
-
     # Calculate mean leverage per quartile per date (equal-weight)
     df_ew_agg = (
-        df_ew.groupby(["date", "quartile"])
+        df_leverage.groupby(["date", "ew_quartile"], observed=True)
         .agg({"leverage": "mean"})
         .reset_index()
     )
 
     df_ew_agg = df_ew_agg.rename(columns={
-        "quartile": "unique_id",
+        "ew_quartile": "unique_id",
         "date": "ds",
         "leverage": "y"
     })
@@ -133,20 +97,18 @@ def create_aggregated_leverage():
     print(f"Unique quartiles: {df_ew_agg['unique_id'].unique().tolist()}")
 
     # --- Value-weight aggregation ---
-    df_vw = df_leverage.merge(vw_quartiles, on="rssdid")
-
     # Calculate asset-weighted mean leverage per quartile per date
     def weighted_mean(group):
         return np.average(group["leverage"], weights=group["assets"])
 
     df_vw_agg = (
-        df_vw.groupby(["date", "quartile"])
+        df_leverage.groupby(["date", "vw_quartile"])
         .apply(weighted_mean, include_groups=False)
         .reset_index(name="leverage")
     )
 
     df_vw_agg = df_vw_agg.rename(columns={
-        "quartile": "unique_id",
+        "vw_quartile": "unique_id",
         "date": "ds",
         "leverage": "y"
     })

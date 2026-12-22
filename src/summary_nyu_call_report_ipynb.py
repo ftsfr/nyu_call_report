@@ -3,7 +3,7 @@
 # NYU Call Report Data
 
 This notebook provides summary statistics and visualizations for the NYU Call Report data
-containing bank-level leverage and liquidity metrics.
+containing leverage and liquidity ratios of U.S. commercial banks (charter type 200).
 
 ## Data Source
 
@@ -29,9 +29,10 @@ warnings.filterwarnings("ignore")
 
 We have four datasets:
 1. **Bank Leverage**: Total assets / Total equity at individual bank level
-2. **Holding Company Leverage**: Aggregated at bank holding company level
+2. **Holding Company Leverage**: Pooled over the commercial banks of each holding company
+   (not the consolidated accounts of the parent)
 3. **Bank Cash Liquidity**: Cash / Total assets at individual bank level
-4. **Holding Company Cash Liquidity**: Aggregated at holding company level
+4. **Holding Company Cash Liquidity**: Pooled in the same way
 """
 
 # %%
@@ -76,13 +77,14 @@ print(leverage_df['y'].describe())
 """
 ## Time Series - Aggregate Leverage
 
-Cross-sectional median leverage over time.
+Cross-sectional median leverage over time, with the interquartile range. The range is used
+and not the standard deviation, because a few near-failed banks have leverage in the thousands.
 """
 
 # %%
 # Calculate aggregate statistics over time
-leverage_ts = leverage_df.groupby('ds')['y'].agg(['median', 'mean', 'std', 'count'])
-leverage_ts.columns = ['median', 'mean', 'std', 'count']
+leverage_ts = leverage_df.groupby('ds')['y'].agg(['median', 'count'])
+leverage_ts[['p25', 'p75']] = leverage_df.groupby('ds')['y'].quantile([0.25, 0.75]).unstack()
 
 fig, axes = plt.subplots(2, 1, figsize=(14, 10))
 
@@ -90,10 +92,10 @@ fig, axes = plt.subplots(2, 1, figsize=(14, 10))
 ax = axes[0]
 ax.plot(leverage_ts.index, leverage_ts['median'], linewidth=1, label='Median')
 ax.fill_between(leverage_ts.index,
-                leverage_ts['median'] - leverage_ts['std'],
-                leverage_ts['median'] + leverage_ts['std'],
-                alpha=0.3, label='+/- 1 Std')
-ax.set_title('Bank Leverage Over Time (Median with +/- 1 Std)', fontsize=12)
+                leverage_ts['p25'],
+                leverage_ts['p75'],
+                alpha=0.3, label='25th to 75th percentile')
+ax.set_title('Bank Leverage Over Time (Median and Interquartile Range)', fontsize=12)
 ax.set_xlabel('Date')
 ax.set_ylabel('Leverage (Assets/Equity)')
 ax.legend()
@@ -131,15 +133,16 @@ print(cash_df['y'].describe())
 
 # %%
 # Calculate aggregate statistics over time
-cash_ts = cash_df.groupby('ds')['y'].agg(['median', 'mean', 'std'])
+cash_ts = cash_df.groupby('ds')['y'].agg(['median'])
+cash_ts[['p25', 'p75']] = cash_df.groupby('ds')['y'].quantile([0.25, 0.75]).unstack()
 
 fig, ax = plt.subplots(figsize=(14, 6))
 ax.plot(cash_ts.index, cash_ts['median'], linewidth=1, label='Median')
 ax.fill_between(cash_ts.index,
-                cash_ts['median'] - cash_ts['std'],
-                cash_ts['median'] + cash_ts['std'],
-                alpha=0.3, label='+/- 1 Std')
-ax.set_title('Bank Cash Liquidity Over Time (Median with +/- 1 Std)', fontsize=12)
+                cash_ts['p25'],
+                cash_ts['p75'],
+                alpha=0.3, label='25th to 75th percentile')
+ax.set_title('Bank Cash Liquidity Over Time (Median and Interquartile Range)', fontsize=12)
 ax.set_xlabel('Date')
 ax.set_ylabel('Cash Liquidity (Cash/Assets)')
 ax.legend()
@@ -190,8 +193,8 @@ plt.show()
 """
 ## Summary
 
-This dataset provides quarterly bank-level and holding company-level metrics from
-regulatory call reports (1976-2020). Key metrics include:
+This dataset provides quarterly bank-level and holding company-level metrics for U.S.
+commercial banks, from regulatory call reports (1976Q1 to 2020Q1). Key metrics include:
 
 - **Leverage**: Total Assets / Total Equity - measures bank capital structure
 - **Cash Liquidity**: Cash / Total Assets - measures liquid asset holdings

@@ -1,25 +1,28 @@
 """
-This module contains functions to load the datasets.
-It is used to load the datasets into memory.
+Create the bank and holding company datasets, for U.S. commercial banks.
 
 List of datasets:
 
 - nyu_call_report_leverage: Total assets / Total equity
 - nyu_call_report_holding_company_leverage: Total assets / Total equity
 - nyu_call_report_cash_liquidity: Cash / Total assets
-- nyu_call_report_holding_company_cash_liquidty: Cash flow / Total assets
+- nyu_call_report_holding_company_cash_liquidity: Cash / Total assets
+
+The holding company datasets pool the commercial banks of each holding company: the
+sum of one item over the sum of the other. They are not the consolidated accounts of
+the parent. A bank that does not report both items is left out of both sums.
 """
 
-import pull_nyu_call_report
-
 import chartbook
+
+import call_report_sample
 
 BASE_DIR = chartbook.env.get_project_root()
 DATA_DIR = BASE_DIR / "_data"
 
 
 ## nyu_call_report_leverage
-df_all = pull_nyu_call_report.load_nyu_call_report(data_dir=DATA_DIR)
+df_all = call_report_sample.load_commercial_banks(data_dir=DATA_DIR)
 
 # Filter out invalid equity values before division
 print(f"Initial rows: {len(df_all)}")
@@ -44,9 +47,10 @@ df.reset_index(drop=True, inplace=True)
 df.to_parquet(DATA_DIR / "ftsfr_nyu_call_report_leverage.parquet")
 
 ## nyu_call_report_holding_company_leverage
-# Group by bhcid, sum the assets, equity, and cash to create a dataset at the holding company level
+# Group by bhcid, sum the assets and equity to create a dataset at the holding company level
 df_bhc = (
-    df_all[["bhcid", "date", "assets", "equity", "cash"]]
+    df_all[["bhcid", "date", "assets", "equity"]]
+    .dropna(subset=["assets", "equity"])
     .groupby(["bhcid", "date"])
     .sum()
 )
@@ -60,7 +64,7 @@ print(f"After filtering zero/negative equity/assets: {len(df_bhc)}")
 df_bhc["leverage"] = df_bhc["assets"] / df_bhc["equity"]
 
 df_bhc = df_bhc.rename(columns={"bhcid": "unique_id", "date": "ds", "leverage": "y"})
-# drop values where entity is 0
+# drop banks without a holding company (bhcid 0)
 df_bhc = df_bhc[df_bhc["unique_id"] != "0"]
 
 # Additional validation - drop any remaining infinite or NaN values
@@ -92,6 +96,7 @@ df_bank = df_bank[~df_bank["cash_liquidity"].isin([float("inf"), float("-inf")])
 print(f"After basic cleaning: {len(df_bank)}")
 
 # Remove time series with constant values (zero variance) to prevent MASE calculation issues
+# in the forecasting benchmark. The README gives the count.
 df_grouped = df_bank.groupby("rssdid")["cash_liquidity"]
 constant_series = df_grouped.std() == 0
 constant_rssdids = constant_series[constant_series].index.tolist()
@@ -109,6 +114,7 @@ df_bank.to_parquet(DATA_DIR / "ftsfr_nyu_call_report_cash_liquidity.parquet")
 ## nyu_call_report_holding_company_cash_liquidity
 df_bhc = (
     df_all[["bhcid", "date", "cash", "assets"]]
+    .dropna(subset=["cash", "assets"])
     .groupby(["bhcid", "date"])
     .sum()
     .sort_values(by=["bhcid", "date"])
@@ -130,6 +136,7 @@ df = df[~df["y"].isin([float("inf"), float("-inf")])]
 print(f"After basic cleaning: {len(df)}")
 
 # Remove time series with constant values (zero variance) to prevent MASE calculation issues
+# in the forecasting benchmark. The README gives the count.
 df_grouped = df.groupby("unique_id")["y"]
 constant_series = df_grouped.std() == 0
 constant_unique_ids = constant_series[constant_series].index.tolist()

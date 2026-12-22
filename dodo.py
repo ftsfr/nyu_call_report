@@ -74,6 +74,7 @@ def task_format():
         ],
         "file_dep": [
             f"./src/create_ftsfr_datasets.py",
+            "./src/call_report_sample.py",
             DATA_DIR / "nyu_call_report.parquet",
         ],
         "clean": [],
@@ -92,6 +93,7 @@ def task_aggregate():
         ],
         "file_dep": [
             "./src/create_aggregated_leverage.py",
+            "./src/call_report_sample.py",
             DATA_DIR / "nyu_call_report.parquet",
         ],
         "clean": [],
@@ -122,6 +124,9 @@ notebook_tasks = {
         "path": "./src/summary_nyu_call_report_ipynb.py",
         "file_dep": [
             DATA_DIR / "ftsfr_nyu_call_report_leverage.parquet",
+            DATA_DIR / "ftsfr_nyu_call_report_holding_company_leverage.parquet",
+            DATA_DIR / "ftsfr_nyu_call_report_cash_liquidity.parquet",
+            DATA_DIR / "ftsfr_nyu_call_report_holding_company_cash_liquidity.parquet",
         ],
         "targets": [],
     },
