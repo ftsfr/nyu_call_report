@@ -11,16 +11,16 @@ os_compatibility = [
     "Linux",
     "MacOS",
 ]
-requires_chartbook = ">=0.6.0"
+requires_chartbook = ">=0.7.1.dev0"
 
 [scripts]
-build = "doit"
+build = "uv run doit"
 
 [notebooks.summary_nyu_call_report_ipynb]
 name = "summary_nyu_call_report_ipynb"
 description = "Summary statistics and visualization of NYU Call Report data"
 path = "_output/summary_nyu_call_report_ipynb.ipynb"
-publishable = true
+publish = true
 
 [dataframes.ftsfr_nyu_call_report_leverage]
 name = "ftsfr_nyu_call_report_leverage"
@@ -347,7 +347,7 @@ Quarterly asset-weighted mean leverage of U.S. commercial banks by size quartile
 [charts.bank_leverage_ew_quartile]
 name = "Bank Leverage by Size Quartile (Equal-Weight)"
 description = "Mean leverage of U.S. commercial banks by size quartile. Each quartile contains 25% of the quarter's banks."
-dataframe = "ftsfr_nyu_call_report_leverage_ew_quartile"
+depends_on = ["dataframe/ftsfr_nyu_call_report_leverage_ew_quartile"]
 path = "./_output/bank_leverage_ew_quartile.html"
 tags = [
     "banking",
@@ -375,7 +375,7 @@ Call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. The f
 [charts.bank_leverage_vw_quartile]
 name = "Bank Leverage by Size Quartile (Value-Weight)"
 description = "Asset-weighted mean leverage of U.S. commercial banks by size quartile. Each quartile contains about 25% of the quarter's total assets."
-dataframe = "ftsfr_nyu_call_report_leverage_vw_quartile"
+depends_on = ["dataframe/ftsfr_nyu_call_report_leverage_vw_quartile"]
 path = "./_output/bank_leverage_vw_quartile.html"
 tags = [
     "banking",
