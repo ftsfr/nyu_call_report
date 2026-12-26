@@ -2,6 +2,8 @@
 
 Quarterly leverage and cash ratios of US commercial banks, from 1976Q1 to 2020Q1.
 
+**Replication.** The sample matches Table I in Drechsler, Savov and Schnabl (2017): mean bank assets for 1994-2013 are $1,044 million here and $1,028 million in the paper (see the [replication notes](docs_src/replication_notes.md#sample)).
+
 ## What you get
 
 | File in `_data/`, each starting with `ftsfr_nyu_call_report_` | Content | Series |
