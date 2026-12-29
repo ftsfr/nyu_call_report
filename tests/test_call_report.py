@@ -62,6 +62,9 @@ def ratios(tmp_path_factory):
         # Negative equity
         ("42", COMMERCIAL, "0", Q1, 100.0, -5.0, 10.0),
         ("43", COMMERCIAL, "902", Q1, 100.0, -5.0, 10.0),
+        # Holding company 903: two banks that report everything
+        ("50", COMMERCIAL, "903", Q1, 1000.0, 100.0, 50.0),
+        ("51", COMMERCIAL, "903", Q1, 3000.0, 60.0, 30.0),
     ]
     data_dir = run_script(
         "create_ftsfr_datasets.py", reports, tmp_path_factory.mktemp("ratios")
@@ -93,6 +96,12 @@ def test_edge_corporation_is_not_added_to_its_parent(ratios):
     assert ratios["holding_company_cash_liquidity"][("900", Q2)] == 60 / 1000
 
 
+def test_holding_company_pools_its_banks(ratios):
+    # Not the mean of the two ratios, 10 and 50, and not the larger bank's
+    assert ratios["holding_company_leverage"][("903", Q1)] == 4000 / 160
+    assert ratios["holding_company_cash_liquidity"][("903", Q1)] == 80 / 4000
+
+
 def test_member_without_equity_is_left_out_of_the_leverage_sum(ratios):
     assert ratios["holding_company_leverage"][("900", Q1)] == 1000 / 100
     # It reports cash, so it stays in the cash sum
@@ -109,7 +118,7 @@ def test_zero_or_negative_equity_and_no_holding_company(ratios):
     assert ("42", Q1) not in ratios["leverage"].index
     assert ("42", Q1) in ratios["cash_liquidity"].index
     ids = ratios["holding_company_leverage"].index.get_level_values("unique_id")
-    assert set(ids) == {"900", "901"}
+    assert set(ids) == {"900", "901", "903"}
 
 
 def test_constant_cash_series_are_dropped_from_the_cash_file_only(ratios):

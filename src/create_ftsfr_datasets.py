@@ -96,7 +96,7 @@ df_bank = df_bank[~df_bank["cash_liquidity"].isin([float("inf"), float("-inf")])
 print(f"After basic cleaning: {len(df_bank)}")
 
 # Remove time series with constant values (zero variance) to prevent MASE calculation issues
-# in the forecasting benchmark. The README gives the count.
+# in the forecasting benchmark. docs_src/replication_notes.md gives the count.
 df_grouped = df_bank.groupby("rssdid")["cash_liquidity"]
 constant_series = df_grouped.std() == 0
 constant_rssdids = constant_series[constant_series].index.tolist()
@@ -136,7 +136,7 @@ df = df[~df["y"].isin([float("inf"), float("-inf")])]
 print(f"After basic cleaning: {len(df)}")
 
 # Remove time series with constant values (zero variance) to prevent MASE calculation issues
-# in the forecasting benchmark. The README gives the count.
+# in the forecasting benchmark. docs_src/replication_notes.md gives the count.
 df_grouped = df.groupby("unique_id")["y"]
 constant_series = df_grouped.std() == 0
 constant_unique_ids = constant_series[constant_series].index.tolist()

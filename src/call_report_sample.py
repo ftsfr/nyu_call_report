@@ -20,13 +20,14 @@ types must not be used here:
 import pandas as pd
 
 COMMERCIAL_BANK = "200"
+COLUMNS = ["rssdid", "chartertype", "bhcid", "date", "assets", "equity", "cash"]
 
 
-def load_commercial_banks(data_dir):
+def load_commercial_banks(data_dir, extra_columns=()):
     """Load the balance sheet items used in this repo, for commercial banks only."""
     # Read by column: the file has 187 columns and takes gigabytes in memory
     df = pd.read_parquet(
         data_dir / "nyu_call_report.parquet",
-        columns=["rssdid", "chartertype", "bhcid", "date", "assets", "equity", "cash"],
+        columns=[*COLUMNS, *extra_columns],
     )
     return df[df["chartertype"] == COMMERCIAL_BANK].reset_index(drop=True)

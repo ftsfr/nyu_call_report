@@ -103,6 +103,48 @@ def task_aggregate():
     }
 
 
+def task_compare_to_papers():
+    """Write our numbers next to those of the FDIC and of the paper"""
+    return {
+        "actions": [
+            "python ./src/compare_to_papers.py",
+        ],
+        "targets": [
+            OUTPUT_DIR / "fdic_comparison.csv",
+            OUTPUT_DIR / "deposits_channel_table1.csv",
+        ],
+        "file_dep": [
+            "./src/compare_to_papers.py",
+            "./src/call_report_sample.py",
+            DATA_DIR / "nyu_call_report.parquet",
+        ],
+        "task_dep": ["config"],
+        "verbosity": 2,
+    }
+
+
+def task_test():
+    """Check the input data, the code and the finished datasets"""
+    names = [
+        "leverage",
+        "cash_liquidity",
+        "holding_company_leverage",
+        "holding_company_cash_liquidity",
+        "leverage_ew_quartile",
+        "leverage_vw_quartile",
+    ]
+    return {
+        "actions": ["python -m pytest -q"],
+        "file_dep": [
+            *sorted(Path("src").glob("*.py")),
+            *sorted(Path("tests").glob("*.py")),
+            DATA_DIR / "nyu_call_report.parquet",
+            *[DATA_DIR / f"ftsfr_nyu_call_report_{name}.parquet" for name in names],
+        ],
+        "verbosity": 2,
+    }
+
+
 def task_generate_charts():
     """Generate aggregated leverage charts"""
     return {

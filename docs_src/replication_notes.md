@@ -8,6 +8,38 @@ The file also holds institutions that are not commercial banks. We keep charter 
 
 **Check:** the paper's table I gives mean bank assets of $1,028 million for 1994 to 2013. The commercial banks in the file give $1,044 million, and all institutions $1,198 million.
 
+## Comparison with published numbers
+
+`src/compare_to_papers.py` writes both tables to `_output/`.
+
+**The FDIC's totals for commercial banks,** at the 44 year-ends from 1976 to 2019 ([historical bank data](https://api.fdic.gov/banks/docs/)):
+
+| | Largest gap below | Largest gap above |
+|---|---|---|
+| Number of banks | 1.2% | 0.1% |
+| Total assets | 2.4% | 0.3% |
+| Total assets / total equity (from 1984) | 0.1% | 0.7% |
+| Cash / total assets, in percentage points | 0.13 | 0.09 |
+
+The number and the assets are below the FDIC's because it counts industrial banks (charter type 340) as commercial.
+
+**Table I, Panel D of the paper,** bank-quarters from 1994 to 2013. The paper keeps only the banks that it can match to branch data.
+
+| | Paper | Here |
+|---|---|---|
+| Assets, mean ($ million) | 1,028 | 1,044 |
+| Assets, standard deviation | 21,961 | 21,310 |
+| Deposits / liabilities, mean (%) | 94.19 | 93.54 |
+| Deposits / liabilities, standard deviation | 7.09 | 10.18 |
+| Bank-quarters | 558,739 | 630,762 |
+
+**The [`wrds_bank_premium`](https://github.com/ftsfr/wrds_bank_premium) pipeline** takes the same reports from WRDS. To 2020Q1, 99.9% of the shared bank-quarters have the same total assets, and the others differ by revisions. The samples differ a little, because the WRDS table lacks the charter type for many banks from 2001 on. It has 5,236 bank-quarters that we leave out, most of them of savings and industrial banks, and lacks 1,218 that we have.
+
+## Where we deviate, and why
+
+- **Industrial banks are left out,** although the FDIC counts them as commercial. The paper says "all U.S. commercial banks", and the Federal Reserve gives industrial banks their own charter type.
+- **All commercial banks are kept,** also those without branches, which the paper drops from its bank-level sample.
+
 ## Definitions
 
 - **Leverage** is book total assets over book total equity. Bank-quarters with zero or negative equity are left out.
@@ -23,4 +55,13 @@ The file also holds institutions that are not commercial banks. We keep charter 
 - **The asset-weighted mean is above total assets / total equity.** It is above it in every quarter, on average by 1.2, 1.2, 0.6 and 0.3 for Q1 to Q4, and by up to 7.2 (Q1) in a single quarter. For the leverage of a quartile as a whole, divide its total assets by its total equity.
 - **Constant cash series are dropped.** The forecasting benchmark built on these data scales errors by a series' own changes (MASE), which is undefined for a constant series. The rule removes 3 banks (14 rows) from the bank cash file and no holding company. A series with a single quarter stays.
 - **Gaps:** 324 banks in the leverage file miss at least one quarter between their first and last. A bank can also leave or enter the sample when its charter type changes.
+- **One pandemic quarter.** The file ends in 2020Q1, when total assets / total equity rose by 8.5%, the largest change of the sample.
 - **Banks owned by other banks** may still be counted twice in the holding company and quartile files. The source file does not name the direct owner.
+
+## Tests
+
+`uv run pytest` checks three things. Tests that need the call report file are skipped if it is not in `_data/`.
+
+- **The code** (`test_call_report.py`): made-up reports with known answers.
+- **The input** (`test_inputs.py`): balance sheets that balance, units, charter types, the largest banks, and banks that failed.
+- **The output** (`test_outputs.py`): the FDIC's totals, Table I of the paper, and economics, e.g. more equity after the capital rules of 1991 and more cash since 2008.
