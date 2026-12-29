@@ -22,6 +22,11 @@ description = "Summary statistics and visualization of NYU Call Report data"
 path = "_output/summary_nyu_call_report_ipynb.ipynb"
 publish = true
 
+[notes.replication_notes]
+name = "Replication notes"
+description = "Method, comparisons with the papers or the source, and limits of the data"
+path = "./docs_src/replication_notes.md"
+
 [dataframes.ftsfr_nyu_call_report_leverage]
 name = "ftsfr_nyu_call_report_leverage"
 description = "Leverage (book total assets / total equity) of U.S. commercial banks"

@@ -217,6 +217,7 @@ def task_generate_pipeline_site():
         "targets": ["docs/index.html"],
         "file_dep": [
             "chartbook.toml",
+            "docs_src/replication_notes.md",
             *DATAFRAME_DOCS,
             *notebook_files,
             OUTPUT_DIR / "bank_leverage_ew_quartile.html",
