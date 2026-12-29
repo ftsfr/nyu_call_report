@@ -153,25 +153,6 @@ def task_test():
     }
 
 
-def task_generate_charts():
-    """Generate aggregated leverage charts"""
-    return {
-        "actions": [
-            "python ./src/generate_chart.py",
-        ],
-        "targets": [
-            OUTPUT_DIR / "bank_leverage_ew_quartile.html",
-            OUTPUT_DIR / "bank_leverage_vw_quartile.html",
-        ],
-        "file_dep": [
-            "./src/generate_chart.py",
-            DATA_DIR / "ftsfr_nyu_call_report_leverage_ew_quartile.parquet",
-            DATA_DIR / "ftsfr_nyu_call_report_leverage_vw_quartile.parquet",
-        ],
-        "clean": [],
-    }
-
-
 notebook_tasks = {
     "summary_nyu_call_report_ipynb": {
         "path": "./src/summary_nyu_call_report_ipynb.py",
@@ -212,6 +193,25 @@ def task_run_notebooks():
             ],
             "clean": True,
         }
+
+
+def task_generate_charts():
+    """Generate aggregated leverage charts"""
+    return {
+        "actions": [
+            "python ./src/generate_chart.py",
+        ],
+        "targets": [
+            OUTPUT_DIR / "bank_leverage_ew_quartile.html",
+            OUTPUT_DIR / "bank_leverage_vw_quartile.html",
+        ],
+        "file_dep": [
+            "./src/generate_chart.py",
+            DATA_DIR / "ftsfr_nyu_call_report_leverage_ew_quartile.parquet",
+            DATA_DIR / "ftsfr_nyu_call_report_leverage_vw_quartile.parquet",
+        ],
+        "clean": [],
+    }
 
 
 def task_generate_pipeline_site():
