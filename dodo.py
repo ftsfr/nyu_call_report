@@ -14,6 +14,9 @@ OUTPUT_DIR = BASE_DIR / "_output"
 DATAFRAME_DOCS = sorted(Path("docs_src/dataframes").glob("*.md"))
 OS_TYPE = "nix" if platform.system() != "Windows" else "windows"
 
+# A download that fails stops only the tasks that need it.
+DOIT_CONFIG = {"continue": True}
+
 os.environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
 
 
@@ -48,8 +51,8 @@ def task_config():
     }
 
 
-def task_pull():
-    """Pull NYU Call Report data"""
+def task_pull_nyu_call_report():
+    """Pull the call reports from the website of New York University (public)."""
     return {
         "actions": [
             f"python ./src/pull_nyu_call_report.py",
@@ -61,6 +64,7 @@ def task_pull():
             f"./src/pull_nyu_call_report.py",
         ],
         "clean": [],
+        "task_dep": ["config"],
     }
 
 
@@ -140,6 +144,7 @@ def task_test():
             *sorted(Path("src").glob("*.py")),
             *sorted(Path("tests").glob("*.py")),
             "chartbook.toml",
+            "dodo.py",
             *DATAFRAME_DOCS,
             DATA_DIR / "nyu_call_report.parquet",
             *[DATA_DIR / f"ftsfr_nyu_call_report_{name}.parquet" for name in names],
