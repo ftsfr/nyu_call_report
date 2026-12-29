@@ -53,26 +53,7 @@ restrictions = "Non-commercial use only"
 pull_method = "Downloaded from NYU Stern website"
 path = "./_data/ftsfr_nyu_call_report_leverage.parquet"
 date_col = "ds"
-docs = """
-## Bank-Level Leverage
-
-Quarterly leverage (total assets / total equity) of individual U.S. commercial banks.
-
-### Columns
-
-| Column | Description |
-|--------|-------------|
-| unique_id | Bank identifier (RSSD ID) |
-| ds | Quarter end |
-| y | Leverage (total assets / total equity) |
-
-### Notes
-
-- Source: the call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. That paper defines neither ratio
-- Only commercial banks (charter type 200), the sample of the paper. Foreign branches, Edge corporations and savings institutions are left out
-- Bank-quarters with zero or negative equity are left out
-- Near-failed banks are kept and nothing is winsorised: 1,426 values are above 100, the largest is 21,336
-"""
+docs_path = "./docs_src/dataframes/ftsfr_nyu_call_report_leverage.md"
 
 [dataframes.ftsfr_nyu_call_report_holding_company_leverage]
 name = "ftsfr_nyu_call_report_holding_company_leverage"
@@ -105,27 +86,7 @@ restrictions = "Non-commercial use only"
 pull_method = "Downloaded from NYU Stern website"
 path = "./_data/ftsfr_nyu_call_report_holding_company_leverage.parquet"
 date_col = "ds"
-docs = """
-## Holding Company Leverage
-
-Quarterly pooled leverage (total assets / total equity) of the commercial banks of each holding company.
-
-### Columns
-
-| Column | Description |
-|--------|-------------|
-| unique_id | Bank holding company identifier (BHC ID) |
-| ds | Quarter end |
-| y | Leverage (sum of total assets / sum of total equity) |
-
-### Notes
-
-- Source: the call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. That paper defines neither ratio
-- Only commercial banks (charter type 200), the sample of the paper. Foreign branches, Edge corporations and savings institutions are left out
-- Pooled over the commercial banks of each holding company: the sum of one item over the sum of the other. This is not the consolidated balance sheet of the parent
-- A bank that does not report both items is left out of both sums. Banks without a holding company are not included
-- Banks owned by other banks may still be counted twice, because the source does not name the direct owner
-"""
+docs_path = "./docs_src/dataframes/ftsfr_nyu_call_report_holding_company_leverage.md"
 
 [dataframes.ftsfr_nyu_call_report_cash_liquidity]
 name = "ftsfr_nyu_call_report_cash_liquidity"
@@ -158,25 +119,7 @@ restrictions = "Non-commercial use only"
 pull_method = "Downloaded from NYU Stern website"
 path = "./_data/ftsfr_nyu_call_report_cash_liquidity.parquet"
 date_col = "ds"
-docs = """
-## Bank-Level Cash Liquidity
-
-Quarterly cash liquidity (cash / total assets) of individual U.S. commercial banks.
-
-### Columns
-
-| Column | Description |
-|--------|-------------|
-| unique_id | Bank identifier (RSSD ID) |
-| ds | Quarter end |
-| y | Cash liquidity (cash / total assets) |
-
-### Notes
-
-- Source: the call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. That paper defines neither ratio
-- Only commercial banks (charter type 200), the sample of the paper. Foreign branches, Edge corporations and savings institutions are left out
-- Series that are constant over time are dropped, because the forecasting benchmark built on these data cannot scale their errors (MASE). This removes 3 banks (14 rows)
-"""
+docs_path = "./docs_src/dataframes/ftsfr_nyu_call_report_cash_liquidity.md"
 
 [dataframes.ftsfr_nyu_call_report_holding_company_cash_liquidity]
 name = "ftsfr_nyu_call_report_holding_company_cash_liquidity"
@@ -209,28 +152,7 @@ restrictions = "Non-commercial use only"
 pull_method = "Downloaded from NYU Stern website"
 path = "./_data/ftsfr_nyu_call_report_holding_company_cash_liquidity.parquet"
 date_col = "ds"
-docs = """
-## Holding Company Cash Liquidity
-
-Quarterly pooled cash liquidity (cash / total assets) of the commercial banks of each holding company.
-
-### Columns
-
-| Column | Description |
-|--------|-------------|
-| unique_id | Bank holding company identifier (BHC ID) |
-| ds | Quarter end |
-| y | Cash liquidity (sum of cash / sum of total assets) |
-
-### Notes
-
-- Source: the call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. That paper defines neither ratio
-- Only commercial banks (charter type 200), the sample of the paper. Foreign branches, Edge corporations and savings institutions are left out
-- Pooled over the commercial banks of each holding company: the sum of one item over the sum of the other. This is not the consolidated balance sheet of the parent
-- A bank that does not report both items is left out of both sums. Banks without a holding company are not included
-- Banks owned by other banks may still be counted twice, because the source does not name the direct owner
-- Series that are constant over time would be dropped, as in the bank file. At present there are none
-"""
+docs_path = "./docs_src/dataframes/ftsfr_nyu_call_report_holding_company_cash_liquidity.md"
 
 [dataframes.ftsfr_nyu_call_report_leverage_ew_quartile]
 name = "ftsfr_nyu_call_report_leverage_ew_quartile"
@@ -264,29 +186,7 @@ restrictions = "Non-commercial use only"
 pull_method = "Aggregated from NYU Stern Call Report data"
 path = "./_data/ftsfr_nyu_call_report_leverage_ew_quartile.parquet"
 date_col = "ds"
-docs = """
-## Bank Leverage by Size Quartile (Equal-Weight)
-
-Quarterly mean leverage of U.S. commercial banks by size quartile. Each quartile contains 25% of the quarter's banks by count.
-
-### Columns
-
-| Column | Description |
-|--------|-------------|
-| unique_id | Quartile identifier (Q1_small_ew, Q2_ew, Q3_ew, Q4_large_ew) |
-| ds | Quarter end |
-| y | Mean leverage (total assets / total equity) of the quartile |
-
-### Notes
-
-- The quartiles are this repo's own construction. They come from no paper
-- Banks are ranked again each quarter on that quarter's total assets, so membership changes from quarter to quarter
-- Equal-weight: simple mean of leverage within each quartile
-- Q1 = smallest banks, Q4 = largest banks
-- Near-failed banks are kept, and a single one can move the mean, mostly from 1986 to 1992 and from 2009 to 2012
-- Source: the call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. That paper defines neither ratio
-- Only commercial banks (charter type 200), the sample of the paper. Foreign branches, Edge corporations and savings institutions are left out
-"""
+docs_path = "./docs_src/dataframes/ftsfr_nyu_call_report_leverage_ew_quartile.md"
 
 [dataframes.ftsfr_nyu_call_report_leverage_vw_quartile]
 name = "ftsfr_nyu_call_report_leverage_vw_quartile"
@@ -320,29 +220,7 @@ restrictions = "Non-commercial use only"
 pull_method = "Aggregated from NYU Stern Call Report data"
 path = "./_data/ftsfr_nyu_call_report_leverage_vw_quartile.parquet"
 date_col = "ds"
-docs = """
-## Bank Leverage by Size Quartile (Value-Weight)
-
-Quarterly asset-weighted mean leverage of U.S. commercial banks by size quartile. Each quartile contains about 25% of the quarter's total assets.
-
-### Columns
-
-| Column | Description |
-|--------|-------------|
-| unique_id | Quartile identifier (Q1_small_vw, Q2_vw, Q3_vw, Q4_large_vw) |
-| ds | Quarter end |
-| y | Asset-weighted mean leverage (total assets / total equity) of the quartile |
-
-### Notes
-
-- The quartiles are this repo's own construction. They come from no paper
-- Banks are ranked again each quarter on that quarter's total assets, so membership changes from quarter to quarter
-- A bank that straddles a boundary goes to the higher quartile. The shares of assets average 24.9%, 24.7%, 22.7% and 27.7% from Q1 to Q4
-- Q1 = smallest banks, Q4 = largest banks (2 to 15 banks)
-- The asset-weighted mean is above the quartile's total assets / total equity in every quarter, on average by 1.2, 1.2, 0.6 and 0.3 for Q1 to Q4
-- Source: the call report file of Drechsler, Savov and Schnabl (2017), 1976Q1 to 2020Q1. That paper defines neither ratio
-- Only commercial banks (charter type 200), the sample of the paper. Foreign branches, Edge corporations and savings institutions are left out
-"""
+docs_path = "./docs_src/dataframes/ftsfr_nyu_call_report_leverage_vw_quartile.md"
 
 [charts.bank_leverage_ew_quartile]
 name = "Bank Leverage by Size Quartile (Equal-Weight)"

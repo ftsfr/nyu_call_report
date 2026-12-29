@@ -64,5 +64,6 @@ We keep the commercial banks (charter type 200) of the call report file and comp
 
 ## More
 
+- [Documentation of each file](docs_src/dataframes/): what it holds and how it is computed
 - [Replication notes](docs_src/replication_notes.md): the method in detail, comparisons with the papers, and limits of the data
 - [Changelog](CHANGELOG.md): changes to the data

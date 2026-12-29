@@ -42,10 +42,11 @@ The number and the assets are below the FDIC's because it counts industrial bank
 
 ## Definitions
 
+- **Items:** total assets are call report item 2170, total equity is item 3210, and cash is item 0010, cash and balances due from depository institutions. Where item 0010 is missing, the authors use the sum of its parts, 0071 and 0081. They take the consolidated series (RCFD), or the domestic one (RCON) where a bank does not report the first. This is in their [variable key](https://pages.stern.nyu.edu/~pschnabl/research/CallReportVariableKey_WRDS_2021.xlsx) and [SAS code](https://pages.stern.nyu.edu/~pschnabl/research/callreport_1976_2020_WRDS.sas). The holding company is item RSSD9348.
 - **Leverage** is book total assets over book total equity. Bank-quarters with zero or negative equity are left out.
 - **Cash liquidity** is cash over total assets.
-- **Holding company ratios** pool the commercial banks of each holding company: the sum of one item over the sum of the other. This is not the consolidated leverage of the parent, which also has nonbank subsidiaries and its own debt. A bank that does not report both items is left out of both sums. Banks without a holding company, 35% of the bank-quarters, are not in these files.
-- **Size quartiles** rank the banks with positive equity again each quarter, on that quarter's total assets, so membership changes from quarter to quarter. Ties are broken by RSSD ID.
+- **Holding company ratios** pool the commercial banks of each holding company: the sum of one item over the sum of the other. This is not the consolidated leverage of the parent, which also has nonbank subsidiaries and its own debt. A bank that does not report both items is left out of both sums. A bank with negative equity stays in, and only a company whose summed equity is zero or negative is dropped. Banks without a holding company, 35% of the bank-quarters, are not in these files.
+- **Size quartiles** rank the banks with positive equity again each quarter, on that quarter's total assets, so membership changes from quarter to quarter. Ties are broken by RSSD ID, compared as text.
   - **Equal-weight:** each quartile holds 25% of the quarter's banks.
   - **Value-weight:** each quartile holds about 25% of the quarter's assets. A bank that straddles a boundary goes to the higher quartile, so the shares average 24.9%, 24.7%, 22.7% and 27.7% from Q1 to Q4. With a few very large banks the split can be coarser: Q3 falls to 14.1% in one quarter, and Q4 reaches 36.1% in another. Q4 holds 2 to 15 banks.
 
