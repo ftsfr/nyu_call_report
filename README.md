@@ -22,6 +22,7 @@ Columns: `unique_id` (RSSD ID of the bank, BHC ID of the holding company, or the
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/). No account is required.
 
 ```bash
+uv tool install chartbook-cli  # once, for every project
 git clone https://github.com/ftsfr/nyu_call_report.git
 cd nyu_call_report
 uv run doit
